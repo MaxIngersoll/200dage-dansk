@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>200 Dage med Dansk — For Ida</title>
+  <meta name="description" content="200 dage med dansk — en kærlighedserklæring i data">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇩🇰</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/roughjs@3.1.0/bundled/rough.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.3/dist/lenis.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:        #C8102E;
+      --red-mid:    #E05065;
+      --red-light:  #FFCDD5;
+      --red-pale:   #FDF0F2;
+      --white:      #FFFFFF;
+      --cream:      #FDF6F0;
+      --dark:       #1A1A1A;
+      --body:       #444444;
+      --muted:      #888888;
+      --faint:      #BBBBBB;
+      --rule:       #E8DDD5;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.03;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    html { font-size: 16px; }
+    body {
+      font-family: 'Lato', sans-serif;
+      background: var(--cream);
+      color: var(--dark);
+      max-width: 480px;
+      margin: 0 auto;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── SCROLL ANIMATIONS ── */
+    .fade-in {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ── BURST TOOLTIP ── */
+    .burst-tip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(26,26,26,0.92);
+      color: #fff;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.72rem;
+      padding: 5px 10px;
+      border-radius: 4px;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 10000;
+    }
+    .burst-tip.show { opacity: 1; }
+    #radial-burst line { cursor: pointer; transition: stroke-width 0.15s, filter 0.15s; }
+    #radial-burst line:hover, #radial-burst line.active {
+      stroke-width: 3 !important;
+      filter: drop-shadow(0 0 4px currentColor);
+    }
+
+    /* ── TOP BAR ── */
+    .top-bar {
+      height: 4px;
+      background: var(--red);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: var(--white);
+      padding: 52px 28px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .section-wave {
+      display: block;
+      width: 100%;
+      background: var(--white);
+      margin-bottom: -2px;
+    }
+    .hero-map-ghost {
+      position: absolute;
+      right: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.052;
+      pointer-events: none;
+    }
+    .hero-flag {
+      display: block;
+      margin: 0 auto 24px;
+    }
+    @keyframes heroBreath {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .hero-200 {
+      font-family: 'Playfair Display', serif;
+      font-size: 8.5rem;
+      font-weight: 900;
+      color: var(--red);
+      line-height: 0.85;
+      letter-spacing: -4px;
+      position: relative;
+      animation: heroBreath 1.2s ease-out forwards;
+      text-shadow: 0 0 60px rgba(200,16,46,0.12), 0 0 120px rgba(200,16,46,0.06);
+    }
+    @keyframes heroFadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-subtitle {
+      font-family: 'Lato', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 300;
+      color: var(--dark);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-top: 12px;
+      opacity: 0;
+      animation: heroFadeUp 0.8s ease-out 0.6s forwards;
+    }
+    .hero-and-counting {
+      font-size: 0.68rem;
+      color: var(--faint);
+      letter-spacing: 2px;
+      margin-top: 6px;
+      font-style: italic;
+      opacity: 0;
+      animation: heroFadeUp 0.8s ease-out 1s forwards;
+    }
+    .hero-rule {
+      display: block;
+      margin: 20px auto;
+    }
+    .hero-dedication {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--muted);
+      line-height: 1.5;
+      opacity: 0;
+      animation: heroFadeUp 0.8s ease-out 1.4s forwards;
+    }
+    .hero-dedication strong {
+      color: var(--red);
+      font-style: normal;
+      font-weight: 700;
+    }
+    .hero-dates {
+      margin-top: 14px;
+      font-size: 0.7rem;
+      color: var(--faint);
+      letter-spacing: 1.5px;
+      opacity: 0;
+      animation: heroFadeUp 0.8s ease-out 1.8s forwards;
+    }
+
+    /* ── HEARTBEAT EASTER EGG ── */
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1);    opacity: 0.2; }
+      8%        { transform: scale(1.35); opacity: 0.55; }
+      18%       { transform: scale(1);    opacity: 0.2; }
+      28%       { transform: scale(1.18); opacity: 0.38; }
+      45%       { transform: scale(1);    opacity: 0.2; }
+    }
+    .love-anchor-card .heart {
+      animation: heartbeat 1.5s ease-in-out infinite;
+      transform-origin: center;
+      display: inline-block;
+    }
+
+    /* ── SECTIONS ── */
+    .section {
+      padding: 60px 28px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .section.white { background: var(--white); }
+    .section.cream { background: var(--cream); }
+
+    .s-eyebrow {
+      font-family: 'Lato', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: var(--red);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .s-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--dark);
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .s-prose {
+      font-size: 0.9rem;
+      color: var(--body);
+      font-weight: 300;
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+    .s-prose strong { color: var(--dark); font-weight: 700; }
+    .s-prose em { font-style: italic; }
+
+    /* ── "JEG ELSKER DIG" CARD ── */
+    .love-anchor-wrap {
+      padding: 60px 28px;
+      background: var(--cream);
+      border-bottom: 1px solid var(--rule);
+    }
+    .love-anchor-intro {
+      font-size: 0.88rem;
+      color: var(--body);
+      font-weight: 300;
+      line-height: 1.7;
+      margin-bottom: 20px;
+      font-style: italic;
+      text-align: center;
+    }
+    @keyframes cardGlow {
+      0%, 100% { box-shadow: 0 4px 32px rgba(200,16,46,0.1), 0 1px 8px rgba(0,0,0,0.06); }
+      50% { box-shadow: 0 4px 40px rgba(200,16,46,0.18), 0 1px 8px rgba(0,0,0,0.06); }
+    }
+    .love-anchor-card {
+      background: var(--white);
+      border-radius: 10px;
+      padding: 30px 26px;
+      box-shadow: 0 4px 32px rgba(200,16,46,0.1), 0 1px 8px rgba(0,0,0,0.06);
+      text-align: center;
+      position: relative;
+      border-top: 3px solid var(--red);
+      animation: cardGlow 3s ease-in-out infinite;
+    }
+    .love-anchor-card .heart {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      font-size: 0.8rem;
+      color: var(--red);
+      opacity: 0.2;
+    }
+    .love-anchor-danish {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--red);
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+    .love-anchor-english {
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-style: italic;
+      font-weight: 300;
+      margin-bottom: 20px;
+    }
+    .love-anchor-rule {
+      display: block;
+      margin: 0 auto 16px;
+    }
+    .love-anchor-meta {
+      font-family: 'Lato', sans-serif;
+      font-size: 0.72rem;
+      color: var(--faint);
+      letter-spacing: 0.5px;
+      line-height: 1.7;
+    }
+    .love-anchor-meta strong {
+      color: var(--muted);
+    }
+
+    /* ── STATS GRID ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      background: var(--rule);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .stat-tile {
+      background: var(--white);
+      padding: 24px 18px;
+      text-align: center;
+    }
+    .stat-tile.red { background: var(--red); }
+    .stat-tile .s-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: var(--dark);
+      letter-spacing: -1.5px;
+      line-height: 1;
+    }
+    .stat-tile.hero-stat .s-num {
+      font-size: 2.8rem;
+    }
+    .stat-tile.red .s-num { color: var(--white); }
+    .stat-tile .s-label {
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 700;
+    }
+    .stat-tile.red .s-label { color: rgba(255,255,255,0.65); }
+    .borgen-note {
+      background: var(--red-pale);
+      border-left: 3px solid var(--red);
+      border-radius: 0 6px 6px 0;
+      padding: 14px 16px;
+      font-size: 0.82rem;
+      color: var(--body);
+      line-height: 1.6;
+    }
+    .borgen-note strong { color: var(--red); }
+
+    /* ── HEATMAP ── */
+    .heatmap-outer {
+      position: relative;
+    }
+    .heatmap-outer::after {
+      content: '';
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 40px;
+      background: linear-gradient(to right, transparent, var(--white));
+      pointer-events: none;
+      z-index: 1;
+    }
+    .heatmap-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 12px;
+    }
+    .heatmap-scroll::-webkit-scrollbar { height: 3px; }
+    .heatmap-scroll::-webkit-scrollbar-track { background: transparent; }
+    .heatmap-scroll::-webkit-scrollbar-thumb { background: var(--red-light); border-radius: 3px; }
+    #heatmap-svg { display: block; overflow: visible; }
+
+    /* Dear Data legend */
+    .dd-legend {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: 1.5px dashed var(--rule);
+      border-radius: 6px;
+      background: var(--white);
+    }
+    .dd-legend-title {
+      font-size: 0.58rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--faint);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .dd-legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+    .dd-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+    .dd-swatch {
+      width: 12px; height: 12px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* ── SUMMER CHART ── */
+    .summer-prose {
+      font-size: 0.9rem;
+      color: var(--body);
+      font-weight: 300;
+      line-height: 1.7;
+      margin-bottom: 24px;
+      padding-left: 14px;
+      border-left: 2px solid var(--red-light);
+    }
+    .summer-prose strong { color: var(--dark); font-weight: 700; }
+    #summer-svg { display: block; overflow: visible; }
+
+    /* ── LOVE CARDS ── */
+    .love-intro { margin-bottom: 28px; }
+    .love-intro-text {
+      font-size: 0.88rem;
+      color: var(--body);
+      font-weight: 300;
+      line-height: 1.7;
+      font-style: italic;
+    }
+
+    /* Featured card */
+    .card-featured {
+      background: var(--white);
+      border-left: 3px solid var(--red);
+      border-radius: 0 8px 8px 0;
+      padding: 22px 20px 22px 22px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 12px rgba(200,16,46,0.07);
+    }
+    .card-featured .c-danish {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--dark);
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+    .card-featured .c-english {
+      font-size: 0.83rem;
+      color: var(--muted);
+      font-style: italic;
+      font-weight: 300;
+    }
+    .card-featured .c-meta {
+      margin-top: 10px;
+      font-size: 0.67rem;
+      color: var(--faint);
+      letter-spacing: 0.3px;
+    }
+
+    /* Secondary card */
+    .card-secondary {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .card-secondary:last-of-type { border-bottom: none; }
+    .card-secondary.right { text-align: right; }
+    .card-secondary .c-danish {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.97rem;
+      font-weight: 700;
+      color: var(--dark);
+      line-height: 1.3;
+      margin-bottom: 3px;
+    }
+    .card-secondary .c-english {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .card-secondary .c-accent {
+      width: 20px; height: 1.5px;
+      background: var(--red);
+      margin: 7px 0 0;
+    }
+    .card-secondary.right .c-accent { margin-left: auto; }
+    .card-secondary .c-meta {
+      font-size: 0.64rem;
+      color: var(--faint);
+      margin-top: 3px;
+    }
+
+    .love-interlude {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--faint);
+      font-style: italic;
+      margin: 20px 0;
+      letter-spacing: 0.3px;
+    }
+
+    /* Still waiting teaser */
+    .still-waiting {
+      margin-top: 24px;
+      padding: 16px;
+      background: var(--white);
+      border-radius: 6px;
+      border: 1px dashed var(--rule);
+    }
+    .still-waiting-label {
+      font-size: 0.58rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--faint);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .still-waiting-text {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-style: italic;
+      line-height: 1.6;
+    }
+
+    /* ── STRUGGLE ── */
+    .struggle-tile {
+      background: var(--cream);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+    .struggle-pip-row {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .pip {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+    .pip.empty {
+      background: transparent;
+      border: 1.5px solid var(--red-light);
+    }
+    .struggle-danish {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 3px;
+      line-height: 1.3;
+    }
+    .struggle-english {
+      font-size: 0.77rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 5px;
+    }
+    .struggle-note {
+      font-size: 0.74rem;
+      color: var(--body);
+      line-height: 1.5;
+    }
+    .struggle-count {
+      display: inline-block;
+      background: var(--red);
+      color: white;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 100px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .badges-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 20px;
+      max-width: 200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .badge-stamp {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: var(--red);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+    }
+    .badge-stamp.outline {
+      background: transparent;
+      border: 2px solid var(--red);
+      color: var(--red);
+    }
+    .badge-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .badge-label {
+      font-size: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-top: 3px;
+      opacity: 0.85;
+      line-height: 1.3;
+    }
+
+    /* ── DANSK ER VILDT ── */
+    .compound-display {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--red);
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+      word-break: break-word;
+      margin-bottom: 10px;
+    }
+    .letter-boxes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin: 12px 0 10px;
+    }
+    .letter-box {
+      width: 22px; height: 26px;
+      border: 1.5px solid var(--red-light);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--red);
+      background: var(--red-pale);
+    }
+    .dansk-item {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .dansk-item:last-child { border-bottom: none; }
+    .dansk-item .d-danish {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 4px;
+    }
+    .dansk-item .d-english {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .dansk-item .d-note {
+      font-size: 0.7rem;
+      color: var(--faint);
+      margin-top: 3px;
+      line-height: 1.5;
+    }
+
+    /* ── ROAD TO 365 ── */
+    .road-section {
+      padding: 48px 28px;
+      background: var(--white);
+      border-bottom: 1px solid var(--rule);
+      text-align: center;
+    }
+    #progress-ring { display: block; margin: 24px auto 16px; overflow: visible; }
+    .road-big { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--dark); }
+    .road-sub { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+
+    /* ── DEDICATION ── */
+    .dedication {
+      background: var(--white);
+      padding: 64px 28px 80px;
+      text-align: center;
+      position: relative;
+    }
+    .ded-top-line { display: block; margin: 0 auto; }
+    .ded-map-ghost {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0.06;
+      pointer-events: none;
+    }
+    .ded-map-ghost path, .ded-map-ghost ellipse, .ded-map-ghost circle {
+      stroke: #C8102E;
+      stroke-width: 1.5;
+      fill: none;
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      transition: stroke-dashoffset 3s ease-in-out, fill 1.5s ease 2.5s;
+    }
+    .ded-map-ghost.revealed path,
+    .ded-map-ghost.revealed ellipse,
+    .ded-map-ghost.revealed circle {
+      stroke-dashoffset: 0;
+      fill: rgba(200, 16, 46, 0.06);
+    }
+    @keyframes charReveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes particleFloat {
+      0% { opacity: 0; transform: translateY(0); }
+      15% { opacity: 0.06; }
+      50% { opacity: 0.04; transform: translateY(-80px) translateX(10px); }
+      85% { opacity: 0.06; }
+      100% { opacity: 0; transform: translateY(-160px) translateX(-5px); }
+    }
+    .ded-tak {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--red);
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .ded-danish {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--body);
+      line-height: 1.8;
+      margin-bottom: 8px;
+      position: relative;
+    }
+    .ded-english {
+      font-size: 0.85rem;
+      color: var(--faint);
+      font-style: italic;
+      line-height: 1.7;
+      margin-bottom: 36px;
+      position: relative;
+    }
+    .ded-message {
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 20px;
+      font-size: 0.85rem;
+      color: var(--faint);
+      font-style: italic;
+      margin-bottom: 32px;
+      position: relative;
+    }
+    .ded-date {
+      font-size: 0.68rem;
+      color: var(--faint);
+      letter-spacing: 1.5px;
+      position: relative;
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-bar"></div>
+
+<!-- ─────────────────────────── 1. HERO ─────────────────────────── -->
+<header class="hero">
+  <!-- Denmark: Jutland + Fyn + Sjælland + Bornholm (simplified but geographically proportionate) -->
+  <svg class="hero-map-ghost" width="160" height="158" viewBox="0 0 160 158" fill="#C8102E">
+    <!-- Jutland peninsula — correct proportions, Skagen tip NE, Limfjord notch, Vejle bay -->
+    <path d="M 12,150 L 38,150 L 44,126 L 48,108 L 44,98 L 54,82 L 52,58 L 52,42 L 56,26 L 52,14 L 62,8 L 56,14 L 46,24 L 36,32 L 12,40 L 4,54 L 2,70 L 2,96 L 4,114 L 12,118 Z"/>
+    <!-- Funen (Fyn) — oval island east of Little Belt -->
+    <ellipse cx="68" cy="118" rx="11" ry="15" transform="rotate(-5 68 118)"/>
+    <!-- Zealand (Sjælland) — larger island, Copenhagen on E coast -->
+    <path d="M 100,106 C 108,94 122,92 132,100 C 144,110 142,132 130,138 C 118,144 100,134 99,120 C 98,112 100,110 100,106 Z"/>
+    <!-- Bornholm — small island, placed at right to suggest eastern position -->
+    <circle cx="153" cy="140" r="4.5"/>
+  </svg>
+
+  <svg class="hero-flag" width="38" height="26" viewBox="0 0 38 26">
+    <rect width="38" height="26" fill="#C8102E"/>
+    <rect x="11" y="0" width="5" height="26" fill="white"/>
+    <rect x="0" y="10" width="38" height="6" fill="white"/>
+  </svg>
+
+  <div class="hero-200">200</div>
+  <div class="hero-subtitle">dage med dansk</div>
+  <div class="hero-and-counting">— and counting —</div>
+  <svg class="hero-rule" width="36" height="6" viewBox="0 0 36 6"></svg>
+  <p class="hero-dedication">til <strong>Ida</strong> — min kæreste, min lærer</p>
+  <p class="hero-dates">10. januar 2025 &nbsp;·&nbsp; 4. marts 2026</p>
+</header>
+
+<!-- wavy section divider -->
+<svg class="section-wave" height="18" viewBox="0 0 480 18" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M0,6 C60,14 120,2 200,9 C280,16 360,1 480,7 L480,18 L0,18 Z" fill="#FDF6F0"/>
+</svg>
+
+<!-- ─────────────────────── 2. JEG ELSKER DIG ────────────────────── -->
+<div class="love-anchor-wrap fade-in">
+  <p class="love-anchor-intro">Three days in, Max added a card that changed everything.</p>
+  <div class="love-anchor-card">
+    <span class="heart">♥</span>
+    <div class="love-anchor-danish">Jeg elsker dig, Max</div>
+    <div class="love-anchor-english">I love you, Max</div>
+    <svg class="love-anchor-rule" width="32" height="4" viewBox="0 0 32 4"></svg>
+    <div class="love-anchor-meta">
+      <strong>Dag 3.</strong> 259 dage siden. Aldrig glemt.<br>
+      Day 3 · interval: 259 days · never forgotten — not once
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────── 3. STATS ─────────────────────────── -->
+<div class="section cream fade-in" id="stats-section">
+  <div class="s-eyebrow">Tallene</div>
+  <div class="s-title">By the Numbers</div>
+
+  <div class="stats-grid">
+    <div class="stat-tile red hero-stat" style="grid-column: span 2;">
+      <div class="s-num" id="stat-reviews">18,827</div>
+      <div class="s-label">reviews</div>
+    </div>
+    <div class="stat-tile">
+      <div class="s-num" id="stat-hours">83.3</div>
+      <div class="s-label">hours</div>
+    </div>
+    <div class="stat-tile red">
+      <div class="s-num" id="stat-cards">827</div>
+      <div class="s-label">cards mastered</div>
+    </div>
+    <div class="stat-tile red">
+      <div class="s-num" id="stat-days">205</div>
+      <div class="s-label">study days</div>
+    </div>
+    <div class="stat-tile">
+      <div class="s-num" id="stat-streak">32</div>
+      <div class="s-label">day streak</div>
+    </div>
+  </div>
+
+  <div class="borgen-note">
+    <strong>83 hours</strong> — enough to watch <em>Borgen</em> four times over. 3.5 full days of nothing but Danish. That's 83 hours of conversations waiting to happen.
+  </div>
+</div>
+
+<svg class="rough-divider" width="100%" height="12" style="display:block;max-width:480px;margin:0 auto;"></svg>
+<!-- ─────────────────────────── 3b. RADIAL BURST ─────────────────────────── -->
+<div class="section white fade-in" style="text-align:center;">
+  <div class="s-eyebrow">Året i ét blik</div>
+  <div class="s-title">The Year at a Glance</div>
+  <p class="s-prose">365 rays from a single point — one for each day. Length is how much Max studied. The summer blazes.</p>
+  <svg id="radial-burst" width="340" height="340" viewBox="-10 -10 340 340" style="display:block;margin:12px auto 0;overflow:visible;"></svg>
+</div>
+
+<svg class="rough-divider" width="100%" height="12" style="display:block;max-width:480px;margin:0 auto;"></svg>
+<!-- ─────────────────────────── 4. HEATMAP ─────────────────────────── -->
+<div class="section white fade-in">
+  <div class="s-eyebrow">205 studiedage</div>
+  <div class="s-title">Every Day He Showed Up</div>
+  <p class="s-prose">Each circle is one day. The darker the red, the harder Max studied. The summer — you can see it from a mile away.</p>
+
+  <div class="heatmap-outer">
+    <div class="heatmap-scroll">
+      <svg id="heatmap-svg"></svg>
+    </div>
+  </div>
+
+  <div class="dd-legend">
+    <div class="dd-legend-title">Sådan læser du dette · How to read this</div>
+    <div class="dd-legend-items">
+      <div class="dd-item"><div class="dd-swatch" style="background:#F0EBE3;border:1px solid #ddd;"></div>Rest</div>
+      <div class="dd-item"><div class="dd-swatch" style="background:#FFCDD5;"></div>1–60</div>
+      <div class="dd-item"><div class="dd-swatch" style="background:#F5929E;"></div>61–140</div>
+      <div class="dd-item"><div class="dd-swatch" style="background:#E05065;"></div>141–240</div>
+      <div class="dd-item"><div class="dd-swatch" style="background:#C8102E;"></div>241+</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────── 5. SUMMER IN DENMARK ─────────────────── -->
+<div class="section cream fade-in">
+  <div class="s-eyebrow">Juli – September 2025</div>
+  <div class="s-title">Sommeren i Danmark</div>
+
+  <p class="summer-prose">
+    Max spent the summer of 2025 <strong>in Denmark</strong> — surrounded by the language, immersed in the culture. And it shows. September alone: <strong>4,257 reviews</strong>. Twenty-nine study days out of thirty. That's not discipline. That's love.
+  </p>
+
+  <svg id="summer-svg" width="100%" viewBox="0 0 380 130" preserveAspectRatio="xMidYMid meet"></svg>
+</div>
+
+<svg class="rough-divider" width="100%" height="12" style="display:block;max-width:480px;margin:0 auto;"></svg>
+<!-- ─────────────────────────── 6. LOVE CARDS ─────────────────────── -->
+<div class="section cream fade-in">
+  <div class="s-eyebrow">Ord fra hjertet</div>
+  <div class="s-title">The Cards That Matter</div>
+
+  <div class="love-intro">
+    <p class="love-intro-text">These aren't flashcards. They're a love story told in spaced repetition.</p>
+  </div>
+
+  <!-- Featured 3 -->
+  <div class="card-featured">
+    <div class="c-danish">Det var meningen, vi skulle være sammen</div>
+    <div class="c-english">We were meant to be together</div>
+    <div class="c-meta">44 reviews · always known</div>
+  </div>
+
+  <div class="love-interlude">— some idioms are also truths —</div>
+
+  <div class="card-featured">
+    <div class="c-danish">At have sommerfugle i maven</div>
+    <div class="c-english">To have butterflies in the stomach</div>
+    <div class="c-meta">Danish idiom · a very specific, very good feeling</div>
+  </div>
+
+  <div class="love-interlude">— from the Feelings deck —</div>
+
+  <div class="card-featured">
+    <div class="c-danish">Jeg elsker, hvor nærværende og tålmodig hun er</div>
+    <div class="c-english">I love how present and patient she is</div>
+    <div class="c-meta">From the Danish Feelings deck · the most personal</div>
+  </div>
+
+  <div class="love-interlude">— and six more that never let go —</div>
+
+  <!-- Secondary 6 -->
+  <div class="card-secondary">
+    <div class="c-danish">Du er mit solskin, min skat</div>
+    <div class="c-english">You are my sunshine, my treasure</div>
+    <div class="c-accent"></div>
+  </div>
+  <div class="card-secondary right">
+    <div class="c-danish">Vi hygger os tit sammen</div>
+    <div class="c-english">We often have cozy time together</div>
+    <div class="c-accent"></div>
+    <div class="c-meta">hygge — the Danish art of togetherness</div>
+  </div>
+  <div class="card-secondary">
+    <div class="c-danish">Ja, kærlighed overvinder alt</div>
+    <div class="c-english">Yes, love conquers all</div>
+    <div class="c-accent"></div>
+    <div class="c-meta">Never once failed</div>
+  </div>
+  <div class="card-secondary right">
+    <div class="c-danish">Han blev forelsket, da han så hende</div>
+    <div class="c-english">He fell in love when he saw her</div>
+    <div class="c-accent"></div>
+    <div class="c-meta">Perfect recall</div>
+  </div>
+  <div class="card-secondary">
+    <div class="c-danish">At føle sig elsket er at føle sig i live</div>
+    <div class="c-english">To feel loved is to feel alive</div>
+    <div class="c-accent"></div>
+  </div>
+  <div class="card-secondary right">
+    <div class="c-danish">Min kæreste er virkelig smuk og sexet</div>
+    <div class="c-english">My girlfriend is really beautiful and sexy</div>
+    <div class="c-accent"></div>
+    <div class="c-meta">Never failed 🇩🇰</div>
+  </div>
+
+  <!-- Still waiting -->
+  <div class="still-waiting">
+    <div class="still-waiting-label">Still waiting in the deck</div>
+    <p class="still-waiting-text">
+      <em>kysse</em> (to kiss) &nbsp;·&nbsp; <em>bryllup</em> (wedding) &nbsp;·&nbsp; <em>hjerte</em> (heart) &nbsp;·&nbsp; <em>fremtid</em> (future)…
+    </p>
+  </div>
+</div>
+
+<svg class="rough-divider" width="100%" height="12" style="display:block;max-width:480px;margin:0 auto;"></svg>
+<!-- ─────────────────────────── 7. THE STRUGGLE ─────────────────── -->
+<div class="section white fade-in">
+  <div class="s-eyebrow">Udholdenhed</div>
+  <div class="s-title">The Struggle</div>
+  <p class="s-prose">Not every card came easy. These ones made Max earn it.</p>
+
+  <div class="struggle-tile">
+    <div class="struggle-pip-row">
+      <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+      <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+      <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+    </div>
+    <div class="struggle-danish">En tromme / trommer <span class="struggle-count">9 lapses</span></div>
+    <div class="struggle-english">a drum / drums</div>
+    <div class="struggle-note">Forgotten nine times. Kept fighting. Never gave up on the drums.</div>
+  </div>
+
+  <div class="struggle-tile">
+    <div class="struggle-pip-row">
+      <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+      <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+      <div class="pip empty"></div><div class="pip empty"></div><div class="pip empty"></div>
+    </div>
+    <div class="struggle-danish">Walkman lyric — Nephew <span class="struggle-count">61 reviews</span></div>
+    <div class="struggle-english">"I got myself a walkman, now the woods sounds like New York, man"</div>
+    <div class="struggle-note">28 reviews in the learning phase alone before it finally graduated. Then it lapsed twice more. This card taught Max persistence.</div>
+  </div>
+
+  <div class="struggle-tile">
+    <div class="struggle-pip-row">
+      <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+      <div class="pip empty"></div><div class="pip empty"></div><div class="pip empty"></div>
+      <div class="pip empty"></div><div class="pip empty"></div><div class="pip empty"></div>
+    </div>
+    <div class="struggle-danish">Vejret i Danmark <span class="struggle-count">88 reviews</span></div>
+    <div class="struggle-english">She also has a hard time getting used to the weather in Denmark</div>
+    <div class="struggle-note">Of course it's a weather card. Danish weather, always.</div>
+  </div>
+
+  <div class="badges-row">
+    <div class="badge-stamp">
+      <div class="badge-num">88</div>
+      <div class="badge-label">reviews<br>most obsessed</div>
+    </div>
+    <div class="badge-stamp outline">
+      <div class="badge-num">9</div>
+      <div class="badge-label">lapses<br>hardest card</div>
+    </div>
+    <div class="badge-stamp outline">
+      <div class="badge-num">32</div>
+      <div class="badge-label">day streak<br>Sep–Oct 2025</div>
+    </div>
+    <div class="badge-stamp">
+      <div class="badge-num">11</div>
+      <div class="badge-label">days now<br>current streak</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────── 8. DANSK ER VILDT ──────────────────── -->
+<div class="section white fade-in">
+  <div class="s-eyebrow">Det danske sprog</div>
+  <div class="s-title">Dansk er vildt</div>
+  <p class="s-prose">Danish does things its own way.</p>
+
+  <div class="compound-display">Eksamensresultaterne</div>
+  <div class="letter-boxes" id="letter-boxes"></div>
+  <p style="font-size:0.74rem;color:var(--muted);font-style:italic;margin-bottom:24px;">
+    22 bogstaver &nbsp;·&nbsp; "the exam results" &nbsp;·&nbsp; In English: 3 words. In Danish: 1 word, 22 letters, 7 syllables.
+  </p>
+
+  <div class="dansk-item">
+    <div class="d-danish">oktober</div>
+    <div class="d-english">October</div>
+    <div class="d-note">First word truly mastered · 345-day interval · still perfect after nearly a year</div>
+  </div>
+  <div class="dansk-item">
+    <div class="d-danish">At slå to fluer med ét smæk</div>
+    <div class="d-english">To kill two birds with one stone</div>
+    <div class="d-note">Literally: "to hit two flies with one swat" — Danes hit flies, not birds</div>
+  </div>
+</div>
+
+<!-- ─────────────────────── 9. ROAD TO 365 ──────────────────────── -->
+<div class="road-section fade-in" id="road-section">
+  <div class="s-eyebrow" style="text-align:center;">Vejen til 365</div>
+  <div class="s-title" style="text-align:center;margin-bottom:0;">The Road to 365</div>
+
+  <svg id="progress-ring" width="160" height="160" viewBox="0 0 160 160"></svg>
+
+  <div class="road-big">205 / 365 studiedage</div>
+  <div class="road-sub">160 dage mere &nbsp;·&nbsp; Du klarer det, Max</div>
+</div>
+
+<!-- ──────────────────────── 10. DEDICATION ─────────────────────── -->
+<svg class="ded-top-line" width="100%" height="8" style="max-width:480px;"></svg>
+<div class="dedication fade-in slow">
+  <!-- Same proper Denmark silhouette, larger for dedication -->
+  <svg class="ded-map-ghost" width="224" height="221" viewBox="0 0 160 158" fill="#C8102E">
+    <path d="M 12,150 L 38,150 L 44,126 L 48,108 L 44,98 L 54,82 L 52,58 L 52,42 L 56,26 L 52,14 L 62,8 L 56,14 L 46,24 L 36,32 L 12,40 L 4,54 L 2,70 L 2,96 L 4,114 L 12,118 Z"/>
+    <ellipse cx="68" cy="118" rx="11" ry="15" transform="rotate(-5 68 118)"/>
+    <path d="M 100,106 C 108,94 122,92 132,100 C 144,110 142,132 130,138 C 118,144 100,134 99,120 C 98,112 100,110 100,106 Z"/>
+    <circle cx="153" cy="140" r="4.5"/>
+  </svg>
+
+  <div class="ded-tak">Tak, Ida.</div>
+  <p class="ded-danish">
+    For din tålmodighed, din kærlighed,<br>og dit smil.
+  </p>
+  <p class="ded-english">
+    For your patience, your love,<br>and your smile.
+  </p>
+  <div class="ded-message">Thank you so much for teaching me and for using your voice for me to learn. I love learning using your voice.</div>
+  <div class="ded-date">4. marts 2026 &nbsp;·&nbsp; Dag 205 &nbsp;·&nbsp; 🇩🇰</div>
+</div>
+
+<div class="burst-tip" id="burst-tip"></div>
+
+<script>
+// Always start at the top — hero is the first thing Ida sees
+window.scrollTo(0, 0);
+
+// ══════════════════ DATA ══════════════════
+const dailyData = {
+  "2025-01-10":11,"2025-01-11":173,"2025-01-12":182,"2025-01-13":139,
+  "2025-01-14":90,"2025-01-15":157,"2025-01-22":108,"2025-01-23":47,
+  "2025-01-26":167,"2025-02-09":1,"2025-02-12":4,"2025-02-17":74,
+  "2025-02-18":75,"2025-02-19":96,"2025-02-22":14,"2025-02-24":41,
+  "2025-02-25":90,"2025-02-27":73,"2025-03-05":68,"2025-03-10":73,
+  "2025-03-14":2,"2025-03-21":2,"2025-03-29":2,"2025-05-14":43,
+  "2025-05-15":46,"2025-05-16":68,"2025-05-17":26,"2025-05-18":49,
+  "2025-05-19":38,"2025-05-20":15,"2025-05-21":25,"2025-05-25":19,
+  "2025-05-31":25,"2025-06-26":48,"2025-07-07":52,"2025-07-08":36,
+  "2025-07-09":146,"2025-07-10":130,"2025-07-11":61,"2025-07-12":134,
+  "2025-07-13":3,"2025-07-14":90,"2025-07-16":86,"2025-07-18":87,
+  "2025-07-19":159,"2025-07-20":39,"2025-07-21":210,"2025-07-22":79,
+  "2025-07-23":112,"2025-07-24":67,"2025-07-25":71,"2025-07-26":147,
+  "2025-07-27":51,"2025-07-28":202,"2025-07-29":262,"2025-07-30":26,
+  "2025-07-31":122,"2025-08-01":178,"2025-08-02":241,"2025-08-03":115,
+  "2025-08-05":354,"2025-08-06":335,"2025-08-07":98,"2025-08-08":55,
+  "2025-08-09":51,"2025-08-10":194,"2025-08-11":2,"2025-08-12":176,
+  "2025-08-14":136,"2025-08-15":148,"2025-08-16":77,"2025-08-17":53,
+  "2025-08-18":157,"2025-08-19":270,"2025-08-20":186,"2025-08-22":46,
+  "2025-08-23":104,"2025-08-25":224,"2025-08-26":152,"2025-08-28":57,
+  "2025-08-29":236,"2025-08-30":76,"2025-08-31":43,"2025-09-01":168,
+  "2025-09-03":133,"2025-09-04":281,"2025-09-05":34,"2025-09-06":45,
+  "2025-09-07":185,"2025-09-08":74,"2025-09-09":399,"2025-09-10":212,
+  "2025-09-11":38,"2025-09-12":391,"2025-09-13":72,"2025-09-14":205,
+  "2025-09-15":231,"2025-09-16":143,"2025-09-17":156,"2025-09-18":4,
+  "2025-09-19":309,"2025-09-20":245,"2025-09-21":207,"2025-09-22":84,
+  "2025-09-23":160,"2025-09-24":132,"2025-09-25":8,"2025-09-26":6,
+  "2025-09-27":10,"2025-09-28":225,"2025-09-29":93,"2025-09-30":7,
+  "2025-10-01":82,"2025-10-02":26,"2025-10-03":21,"2025-10-04":43,
+  "2025-10-06":201,"2025-10-07":46,"2025-10-08":71,"2025-10-09":87,
+  "2025-10-10":74,"2025-10-11":106,"2025-10-13":127,"2025-10-14":11,
+  "2025-10-15":168,"2025-10-16":88,"2025-10-17":18,"2025-10-18":121,
+  "2025-10-19":94,"2025-10-20":35,"2025-10-21":127,"2025-10-23":85,
+  "2025-10-24":27,"2025-10-25":89,"2025-10-26":15,"2025-10-27":89,
+  "2025-10-28":49,"2025-10-31":2,"2025-11-02":22,"2025-11-03":216,
+  "2025-11-04":76,"2025-11-06":97,"2025-11-10":24,"2025-11-11":30,
+  "2025-11-12":20,"2025-11-13":14,"2025-11-15":28,"2025-11-16":139,
+  "2025-11-17":75,"2025-11-18":130,"2025-11-19":27,"2025-11-20":81,
+  "2025-11-22":5,"2025-11-24":275,"2025-11-26":2,"2025-11-27":40,
+  "2025-11-29":9,"2025-11-30":99,"2025-12-02":53,"2025-12-03":63,
+  "2025-12-07":95,"2025-12-08":103,"2025-12-09":48,"2025-12-23":47,
+  "2025-12-28":48,"2025-12-29":147,"2025-12-30":27,"2026-01-02":5,
+  "2026-01-03":39,"2026-01-12":37,"2026-01-13":109,"2026-01-14":48,
+  "2026-01-15":143,"2026-01-16":138,"2026-01-17":95,"2026-01-18":82,
+  "2026-01-19":37,"2026-01-21":18,"2026-01-22":78,"2026-01-24":32,
+  "2026-01-26":85,"2026-01-27":58,"2026-01-31":115,"2026-02-03":9,
+  "2026-02-06":12,"2026-02-09":79,"2026-02-10":88,"2026-02-11":42,
+  "2026-02-12":32,"2026-02-13":37,"2026-02-14":20,"2026-02-16":28,
+  "2026-02-17":43,"2026-02-18":63,"2026-02-22":21,"2026-02-23":38,
+  "2026-02-24":93,"2026-02-25":94,"2026-02-26":123,"2026-02-27":173,
+  "2026-02-28":28,"2026-03-01":132,"2026-03-02":2,"2026-03-03":14,
+  "2026-03-04":111
+};
+
+// ══════════════════ HEATMAP (D3) ══════════════════
+(function() {
+  const CELL = 11, GAP = 3, STEP = CELL + GAP;
+  const LABEL_H = 18, ANNOT_H = 44, LABEL_W = 18; // LABEL_W = space for Mon/Wed/Fri
+  const startDate = new Date(2025, 0, 6);
+  const endDate   = new Date(2026, 2, 8);
+
+  function weekOf(d) {
+    return Math.floor((d - startDate) / (86400000 * 7));
+  }
+  function isoDate(d) {
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function dowMon(d) { return (d.getDay() + 6) % 7; } // 0=Mon
+
+  const totalWeeks = Math.ceil((endDate - startDate) / (86400000 * 7));
+  const W = totalWeeks * STEP + LABEL_W;
+  const H = LABEL_H + 7 * STEP + ANNOT_H;
+
+  const svg = d3.select('#heatmap-svg')
+    .attr('width', W).attr('height', H);
+
+  // Glow filter
+  const defs = svg.append('defs');
+  const filt = defs.append('filter').attr('id', 'cell-glow').attr('x', '-30%').attr('y', '-30%').attr('width', '160%').attr('height', '160%');
+  filt.append('feGaussianBlur').attr('in', 'SourceGraphic').attr('stdDeviation', '2').attr('result', 'blur');
+  const merge = filt.append('feMerge');
+  merge.append('feMergeNode').attr('in', 'blur');
+  merge.append('feMergeNode').attr('in', 'SourceGraphic');
+
+  // Color scale
+  const colorScale = d3.scaleThreshold()
+    .domain([1, 61, 141, 241])
+    .range(['#F0EBE3', '#FFCDD5', '#F5929E', '#E05065', '#C8102E']);
+
+  // Day-of-week labels: Mon / Wed / Fri
+  const dayLabels = [['M', 0], ['W', 2], ['F', 4]];
+  dayLabels.forEach(([lbl, dow]) => {
+    svg.append('text')
+      .attr('x', LABEL_W - 3)
+      .attr('y', LABEL_H + dow * STEP + CELL)
+      .attr('font-size', '7').attr('fill', '#BBBBBB')
+      .attr('font-family', 'Lato, sans-serif')
+      .attr('text-anchor', 'end')
+      .text(lbl);
+  });
+
+  // Summer shading (Jul 7 → Sep 30)
+  const sumStartD = new Date(2025, 6, 7);
+  const sumEndD   = new Date(2025, 8, 30);
+  const sw1 = weekOf(sumStartD) * STEP + LABEL_W;
+  const sw2 = (weekOf(sumEndD) + 1) * STEP + LABEL_W;
+  svg.append('rect')
+    .attr('x', sw1).attr('y', LABEL_H)
+    .attr('width', sw2 - sw1).attr('height', 7 * STEP)
+    .attr('fill', '#FDF0F2').attr('opacity', 0.55);
+
+  // Month labels
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let lastMo = -1;
+  for (let w = 0; w < totalWeeks; w++) {
+    const d = new Date(startDate);
+    d.setDate(startDate.getDate() + w * 7);
+    const m = d.getMonth();
+    if (m !== lastMo) {
+      svg.append('text')
+        .attr('x', w * STEP + LABEL_W).attr('y', LABEL_H - 4)
+        .attr('font-size', '8').attr('fill', '#999')
+        .attr('font-family', 'Lato, sans-serif').attr('font-weight', '500')
+        .text(MONTHS[m] + (d.getFullYear() === 2026 ? ' \'26' : ''));
+      lastMo = m;
+    }
+  }
+
+  // Generate all days
+  const days = [];
+  const cur = new Date(startDate);
+  while (cur < endDate) {
+    days.push(new Date(cur));
+    cur.setDate(cur.getDate() + 1);
+  }
+
+  // Circles — variable size, slight tilt, hand-drawn with Rough.js
+  const R = CELL / 2; // base radius = 5.5
+  const svgNode = svg.node();
+  const maxDayVal = d3.max(Object.values(dailyData)) || 1;
+
+  // Size scale: rest days are tiny (3), study days scale 4–6.5 by intensity
+  function dayRadius(val) {
+    if (val === 0) return 3;
+    return 4 + (val / maxDayVal) * 2.5;
+  }
+
+  // Draw connector lines between consecutive study days (the "thread")
+  let prevStudy = null;
+  days.forEach(d => {
+    const val = dailyData[isoDate(d)] || 0;
+    const dcx = weekOf(d) * STEP + LABEL_W + R;
+    const dcy = LABEL_H + dowMon(d) * STEP + R;
+    if (val > 0 && prevStudy) {
+      svg.append('line')
+        .attr('x1', prevStudy.x).attr('y1', prevStudy.y)
+        .attr('x2', dcx).attr('y2', dcy)
+        .attr('stroke', '#E8DDD5').attr('stroke-width', 0.4)
+        .attr('opacity', 0.6);
+    }
+    if (val > 0) prevStudy = { x: dcx, y: dcy };
+  });
+
+  // Draw circles on top of lines
+  if (typeof rough !== 'undefined') {
+    const rc = rough.svg(svgNode);
+    days.forEach(d => {
+      const val = dailyData[isoDate(d)] || 0;
+      const dcx = weekOf(d) * STEP + LABEL_W + R;
+      const dcy = LABEL_H + dowMon(d) * STEP + R;
+      const color = colorScale(val);
+      const dr = dayRadius(val);
+      const tilt = (Math.random() - 0.5) * 6; // slight random rotation
+      const circle = rc.circle(dcx, dcy, dr * 2, {
+        fill: color,
+        fillStyle: 'solid',
+        stroke: val > 60 ? color : 'transparent',
+        strokeWidth: val > 60 ? 0.5 : 0,
+        roughness: val === 0 ? 0.3 : 0.7 + Math.random() * 0.5,
+        fillWeight: 0.5
+      });
+      if (tilt) circle.setAttribute('transform', `rotate(${tilt} ${dcx} ${dcy})`);
+      if (val > 240) circle.setAttribute('filter', 'url(#cell-glow)');
+      svgNode.appendChild(circle);
+    });
+  } else {
+    svg.selectAll('.day-cell').data(days).enter().append('circle')
+      .attr('cx', d => weekOf(d) * STEP + LABEL_W + R)
+      .attr('cy', d => LABEL_H + dowMon(d) * STEP + R)
+      .attr('r', d => dayRadius(dailyData[isoDate(d)] || 0))
+      .attr('fill', d => colorScale(dailyData[isoDate(d)] || 0))
+      .attr('transform', d => {
+        const dcx = weekOf(d) * STEP + LABEL_W + R;
+        const dcy = LABEL_H + dowMon(d) * STEP + R;
+        return `rotate(${(Math.random()-0.5)*6} ${dcx} ${dcy})`;
+      })
+      .attr('filter', d => (dailyData[isoDate(d)] || 0) > 240 ? 'url(#cell-glow)' : null);
+  }
+
+  // April gap "pausen" — vertical label in the blank area (Mar 29 – May 14)
+  const aprMid = new Date(2025, 3, 14); // mid-April
+  const aprX = weekOf(aprMid) * STEP + LABEL_W + CELL / 2;
+  const aprY = LABEL_H + 3 * STEP + CELL / 2; // Thursday row, grid center
+  svg.append('text')
+    .attr('x', aprX).attr('y', aprY)
+    .attr('font-size', '7').attr('fill', '#CCBFB8')
+    .attr('font-family', 'Lato, sans-serif').attr('font-style', 'italic')
+    .attr('text-anchor', 'middle')
+    .attr('transform', `rotate(-90 ${aprX} ${aprY})`)
+    .text('pausen');
+
+  // ── Annotations ──
+  const AY = LABEL_H + 7 * STEP + 7;
+  const ann = svg.append('g').attr('font-family', 'Lato, sans-serif');
+
+  // Summer bracket
+  ann.append('path')
+    .attr('d', `M${sw1},${AY} l0,5 L${sw2-GAP},${AY+5} l0,-5`)
+    .attr('stroke', '#C8102E').attr('stroke-width', 1)
+    .attr('fill', 'none').attr('stroke-dasharray', '2,2');
+  ann.append('text').attr('x', sw1 + 2).attr('y', AY + 17)
+    .attr('font-size', '7').attr('fill', '#C8102E').attr('font-weight', '700')
+    .text('Sommeren i Danmark ☀');
+
+  // Aug 5 marker (Tue, dow=1)
+  const aug5 = new Date(2025, 7, 5);
+  const aug5x = weekOf(aug5) * STEP + LABEL_W + 1;
+  const aug5y = LABEL_H + dowMon(aug5) * STEP - 2;
+  ann.append('text').attr('x', aug5x).attr('y', aug5y)
+    .attr('font-size', '8').attr('fill', '#C8102E').text('▲');
+
+  // 32-day streak bracket (Sep 3 → Oct 4)
+  const stS = new Date(2025, 8, 3), stE = new Date(2025, 9, 4);
+  const stx1 = weekOf(stS) * STEP + LABEL_W;
+  const stx2 = (weekOf(stE) + 1) * STEP + LABEL_W - GAP;
+  ann.append('path')
+    .attr('d', `M${stx1},${AY+22} l0,5 L${stx2},${AY+27} l0,-5`)
+    .attr('stroke', '#AAA').attr('stroke-width', 0.75)
+    .attr('fill', 'none').attr('stroke-dasharray', '1,3');
+  ann.append('text').attr('x', stx1 + 2).attr('y', AY + 38)
+    .attr('font-size', '7').attr('fill', '#AAA')
+    .text('32 dage i træk');
+
+  // Day 1 (Jan 10, Fri, dow=4)
+  const day1 = new Date(2025, 0, 10);
+  const d1x = weekOf(day1) * STEP + LABEL_W;
+  const d1y = LABEL_H + dowMon(day1) * STEP + CELL + 8;
+  ann.append('text').attr('x', d1x).attr('y', d1y)
+    .attr('font-size', '6.5').attr('fill', '#BBB').text('Dag 1');
+})();
+
+// ══════════════════ RADIAL BURST ══════════════════
+(function() {
+  const burstSvg = document.getElementById('radial-burst');
+  if (!burstSvg) return;
+  const ns = 'http://www.w3.org/2000/svg';
+  const cx = 160, cy = 160;
+  const startDate = new Date(2025, 0, 6);
+  const endDate = new Date(2026, 2, 8);
+  const totalDays = Math.ceil((endDate - startDate) / 86400000);
+
+  const colorScale = d3.scaleThreshold()
+    .domain([1, 61, 141, 241])
+    .range(['#E8DDD5', '#FFCDD5', '#F5929E', '#E05065', '#C8102E']);
+
+  const minR = 30, maxR = 140;
+  const maxVal = d3.max(Object.values(dailyData));
+
+  // Build all rays as plain SVG lines — no Rough.js dependency
+  var DMONTHS = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+  for (var i = 0; i < totalDays; i++) {
+    var d = new Date(startDate.getTime() + i * 86400000);
+    var key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    var val = dailyData[key] || 0;
+
+    var angle = (i / totalDays) * Math.PI * 2 - Math.PI / 2;
+    var len = val > 0 ? minR + (val / maxVal) * (maxR - minR) : minR * 0.6;
+    var x1 = cx + Math.cos(angle) * 18;
+    var y1 = cy + Math.sin(angle) * 18;
+    var x2 = cx + Math.cos(angle) * len;
+    var y2 = cy + Math.sin(angle) * len;
+
+    var color = val > 0 ? colorScale(val) : '#F0EBE3';
+    var op = val > 0 ? 0.7 + (val / maxVal) * 0.3 : 0.15;
+    var sw = val > 0 ? 0.8 + (val / maxVal) * 1.2 : 0.3;
+
+    var line = document.createElementNS(ns, 'line');
+    line.setAttribute('x1', x1);
+    line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2);
+    line.setAttribute('y2', y2);
+    line.setAttribute('stroke', color);
+    line.setAttribute('stroke-width', sw);
+    line.setAttribute('opacity', op);
+    line.setAttribute('stroke-linecap', 'round');
+    line.dataset.date = d.getDate() + '. ' + DMONTHS[d.getMonth()] + ' ' + d.getFullYear();
+    line.dataset.val = val;
+    line.dataset.day = i + 1;
+    burstSvg.appendChild(line);
+  }
+
+  // Tooltip interaction
+  var tip = document.getElementById('burst-tip');
+  var activeLine = null;
+  function showTip(el, evt) {
+    var v = parseInt(el.dataset.val);
+    var dayNum = parseInt(el.dataset.day);
+    var extra = '';
+    if (dayNum === 7) extra = '<br><em style="color:#FFCDD5">♥ "Jeg elsker dig, Max" tilføjet</em>';
+    tip.innerHTML = '<strong>' + el.dataset.date + '</strong> · Dag ' + el.dataset.day +
+      (v > 0 ? '<br>' + v + ' reviews' : '<br>Hviledag') + extra;
+    tip.classList.add('show');
+    var rect = burstSvg.getBoundingClientRect();
+    var ex = evt.clientX || (evt.touches && evt.touches[0].clientX) || rect.left + 160;
+    var ey = evt.clientY || (evt.touches && evt.touches[0].clientY) || rect.top + 160;
+    tip.style.left = ex + 12 + 'px';
+    tip.style.top = ey - 30 + 'px';
+    if (activeLine && activeLine !== el) activeLine.classList.remove('active');
+    el.classList.add('active');
+    activeLine = el;
+  }
+  function hideTip() {
+    tip.classList.remove('show');
+    if (activeLine) { activeLine.classList.remove('active'); activeLine = null; }
+  }
+  burstSvg.addEventListener('mousemove', function(e) {
+    if (e.target.tagName === 'line') showTip(e.target, e);
+    else hideTip();
+  });
+  burstSvg.addEventListener('mouseleave', hideTip);
+  burstSvg.addEventListener('touchstart', function(e) {
+    if (e.target.tagName === 'line') { showTip(e.target, e); e.preventDefault(); }
+    else hideTip();
+  }, { passive: false });
+
+  // Center label
+  var label = document.createElementNS(ns, 'text');
+  label.setAttribute('x', cx);
+  label.setAttribute('y', cy + 3);
+  label.setAttribute('text-anchor', 'middle');
+  label.setAttribute('font-family', 'Playfair Display, serif');
+  label.setAttribute('font-size', '11');
+  label.setAttribute('font-weight', '700');
+  label.setAttribute('fill', '#C8102E');
+  label.textContent = '365';
+  burstSvg.appendChild(label);
+  var sub = document.createElementNS(ns, 'text');
+  sub.setAttribute('x', cx);
+  sub.setAttribute('y', cy + 14);
+  sub.setAttribute('text-anchor', 'middle');
+  sub.setAttribute('font-family', 'Lato, sans-serif');
+  sub.setAttribute('font-size', '7');
+  sub.setAttribute('fill', '#888');
+  sub.textContent = 'dage';
+  burstSvg.appendChild(sub);
+
+  // Annotations
+  function addLabel(dayIdx, text, offR, anchor) {
+    var a = (dayIdx / totalDays) * Math.PI * 2 - Math.PI / 2;
+    var t = document.createElementNS(ns, 'text');
+    t.setAttribute('x', cx + Math.cos(a) * offR);
+    t.setAttribute('y', cy + Math.sin(a) * offR);
+    t.setAttribute('text-anchor', anchor || 'middle');
+    t.setAttribute('font-family', 'Lato, sans-serif');
+    t.setAttribute('font-size', '7');
+    t.setAttribute('font-style', 'italic');
+    t.setAttribute('fill', '#BBB');
+    t.textContent = text;
+    burstSvg.appendChild(t);
+  }
+  addLabel(4, 'Dag 1', maxR + 14, 'start');
+  addLabel(Math.round((new Date(2025,7,1) - startDate) / 86400000), 'Sommeren ☀', maxR + 14, 'middle');
+  addLabel(Math.round((new Date(2025,3,14) - startDate) / 86400000), 'pausen', maxR + 12, 'middle');
+})();
+
+// ══════════════════ SUMMER CHART — Hand-drawn bars ══════════════════
+(function() {
+  const months = [
+    {l:'Jan',v:1074},{l:'Feb',v:468},{l:'Mar',v:147},
+    {l:'May',v:354},{l:'Jun',v:48},{l:'Jul',v:2372},
+    {l:'Aug',v:3764},{l:'Sep',v:4257,peak:true},{l:'Oct',v:1902},
+    {l:'Nov',v:1409},{l:'Dec',v:631},{l:"Jan '26",v:1119},
+    {l:'Feb',v:1023},{l:'Mar',v:259}
+  ];
+
+  const W = 380, H = 130, pL = 8, pR = 8, pT = 20, pB = 28;
+  const plotW = W - pL - pR, plotH = H - pT - pB;
+  const max = 4257, n = months.length;
+  const barW = plotW / n * 0.65;
+  const gap = plotW / n;
+
+  const svgEl = document.getElementById('summer-svg');
+  if (!svgEl) return;
+  const ns = 'http://www.w3.org/2000/svg';
+
+  // Color scale: faint for low, deep red for high
+  function barColor(v) {
+    if (v < 100) return '#F0EBE3';
+    if (v < 500) return '#FFCDD5';
+    if (v < 1500) return '#F5929E';
+    if (v < 3000) return '#E05065';
+    return '#C8102E';
+  }
+
+  if (typeof rough !== 'undefined') {
+    var rc = rough.svg(svgEl);
+    months.forEach(function(m, i) {
+      var x = pL + i * gap + (gap - barW) / 2;
+      var barH = (m.v / max) * plotH;
+      var y = pT + plotH - barH;
+      svgEl.appendChild(rc.rectangle(x, y, barW, barH, {
+        fill: barColor(m.v),
+        fillStyle: 'solid',
+        stroke: m.peak ? '#C8102E' : barColor(m.v),
+        strokeWidth: m.peak ? 1.5 : 0.5,
+        roughness: 0.8 + Math.random() * 0.4
+      }));
+    });
+  } else {
+    months.forEach(function(m, i) {
+      var x = pL + i * gap + (gap - barW) / 2;
+      var barH = (m.v / max) * plotH;
+      var y = pT + plotH - barH;
+      var rect = document.createElementNS(ns, 'rect');
+      rect.setAttribute('x', x); rect.setAttribute('y', y);
+      rect.setAttribute('width', barW); rect.setAttribute('height', barH);
+      rect.setAttribute('fill', barColor(m.v)); rect.setAttribute('rx', '2');
+      svgEl.appendChild(rect);
+    });
+  }
+
+  // Month labels
+  months.forEach(function(m, i) {
+    var t = document.createElementNS(ns, 'text');
+    t.setAttribute('x', pL + i * gap + gap / 2);
+    t.setAttribute('y', pT + plotH + 14);
+    t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('font-size', '7');
+    t.setAttribute('fill', '#888');
+    t.setAttribute('font-family', 'Lato, sans-serif');
+    t.textContent = m.l;
+    svgEl.appendChild(t);
+  });
+
+  // Peak annotation on September
+  var peakIdx = months.findIndex(function(m) { return m.peak; });
+  var peakX = pL + peakIdx * gap + gap / 2;
+  var peakY = pT + plotH - (months[peakIdx].v / max) * plotH;
+  var peakT = document.createElementNS(ns, 'text');
+  peakT.setAttribute('x', peakX);
+  peakT.setAttribute('y', peakY - 6);
+  peakT.setAttribute('text-anchor', 'middle');
+  peakT.setAttribute('font-size', '8');
+  peakT.setAttribute('font-weight', '700');
+  peakT.setAttribute('fill', '#C8102E');
+  peakT.setAttribute('font-family', 'Lato, sans-serif');
+  peakT.textContent = '4,257';
+  svgEl.appendChild(peakT);
+})();
+
+// ══════════════════ PROGRESS RING ══════════════════
+(function() {
+  const svg = document.getElementById('progress-ring');
+  const cx = 80, cy = 80, r = 58;
+  const circ = 2 * Math.PI * r;
+  const pct = 205 / 365;
+
+  // Hand-drawn background ring with Rough.js (fallback to clean circle)
+  svg.innerHTML = '';
+  const ns = 'http://www.w3.org/2000/svg';
+  if (typeof rough !== 'undefined') {
+    const rcRing = rough.svg(svg);
+    svg.appendChild(rcRing.circle(cx, cy, r * 2, {
+      stroke: '#F0EBE3', strokeWidth: 9, fill: 'none', roughness: 0.7
+    }));
+  } else {
+    const bg = document.createElementNS(ns, 'circle');
+    Object.entries({cx,cy,r,fill:'none',stroke:'#F0EBE3','stroke-width':'9'}).forEach(([k,v]) => bg.setAttribute(k,v));
+    svg.appendChild(bg);
+  }
+  const arcEl = document.createElementNS(ns, 'circle');
+  Object.entries({id:'ring-arc',cx,cy,r,fill:'none',stroke:'#C8102E','stroke-width':'9',
+    'stroke-dasharray':circ,'stroke-dashoffset':circ,'stroke-linecap':'round',
+    transform:`rotate(-90 ${cx} ${cy})`}).forEach(([k,v]) => arcEl.setAttribute(k,v));
+  svg.appendChild(arcEl);
+  const pctT = document.createElementNS(ns, 'text');
+  Object.entries({id:'ring-pct',x:cx,y:cy-10,'text-anchor':'middle','font-family':'Playfair Display, serif',
+    'font-size':'24','font-weight':'900',fill:'#1A1A1A'}).forEach(([k,v]) => pctT.setAttribute(k,v));
+  pctT.textContent = '0%';
+  svg.appendChild(pctT);
+  const dayT = document.createElementNS(ns, 'text');
+  Object.entries({x:cx,y:cy+14,'text-anchor':'middle','font-family':'Lato, sans-serif',
+    'font-size':'11',fill:'#888'}).forEach(([k,v]) => dayT.setAttribute(k,v));
+  dayT.textContent = '205 dage';
+  svg.appendChild(dayT);
+
+  // Animate ring + percentage text in sync when visible
+  const roadObs = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) {
+      const arc = document.getElementById('ring-arc');
+      const pctText = document.getElementById('ring-pct');
+      gsap.to(arc, {
+        attr: { 'stroke-dashoffset': circ * (1 - pct) },
+        duration: 1.6,
+        ease: 'power2.out'
+      });
+      const proxy = { v: 0 };
+      gsap.to(proxy, {
+        v: Math.round(pct * 100),
+        duration: 1.6,
+        ease: 'power2.out',
+        onUpdate: () => { pctText.textContent = Math.round(proxy.v) + '%'; }
+      });
+      roadObs.disconnect();
+    }
+  }, { threshold: 0.4 });
+  roadObs.observe(document.getElementById('road-section'));
+})();
+
+// ══════════════════ LETTER BOXES + REVEAL ANIMATION ══════════════════
+(function() {
+  const word = 'Eksamensresultaterne';
+  const container = document.getElementById('letter-boxes');
+  for (const ch of word) {
+    const box = document.createElement('div');
+    box.className = 'letter-box';
+    box.textContent = ch;
+    container.appendChild(box);
+  }
+
+  // Typewriter-style reveal when scrolled into view
+  const lbObs = new IntersectionObserver((entries) => {
+    if (!entries[0].isIntersecting) return;
+    lbObs.disconnect();
+    gsap.from('.letter-box', {
+      opacity: 0, scale: 0.7, y: 10,
+      stagger: 0.045, duration: 0.32, ease: 'back.out(1.7)'
+    });
+  }, { threshold: 0.3 });
+  lbObs.observe(container);
+})();
+
+// ══════════════════ STAT COUNTER ANIMATIONS (GSAP) ══════════════════
+(function() {
+  const statsObs = new IntersectionObserver((entries) => {
+    if (!entries[0].isIntersecting) return;
+    statsObs.disconnect();
+
+    const targets = [
+      { id: 'stat-reviews', val: 18827, fmt: v => Math.round(v).toLocaleString() },
+      { id: 'stat-hours',   val: 83.3,  fmt: v => v.toFixed(1) },
+      { id: 'stat-cards',   val: 827,   fmt: v => Math.round(v).toLocaleString() },
+      { id: 'stat-days',    val: 205,   fmt: v => Math.round(v).toString() },
+      { id: 'stat-streak',  val: 32,    fmt: v => Math.round(v).toString() },
+    ];
+
+    targets.forEach(({ id, val, fmt }, i) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const proxy = { v: 0 };
+      gsap.to(proxy, {
+        v: val, duration: 1.5 + i * 0.1, ease: 'power2.out', delay: i * 0.18,
+        onUpdate: () => { el.textContent = fmt(proxy.v); }
+      });
+    });
+  }, { threshold: 0.3 });
+  statsObs.observe(document.getElementById('stats-section'));
+})();
+
+// ══════════════════ SCROLL FADE-IN ══════════════════
+(function() {
+  const els = document.querySelectorAll('.fade-in');
+  // First non-hero element
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  els.forEach(el => obs.observe(el));
+})();
+
+// ══════════════════ DEDICATION REVEAL ══════════════════
+(function() {
+  const dedSection = document.querySelector('.dedication');
+  if (dedSection) {
+    const dedObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          // Denmark map draw animation
+          const mapGhost = dedSection.querySelector('.ded-map-ghost');
+          if (mapGhost) mapGhost.classList.add('revealed');
+
+          // Beat → "Tak, Ida." character reveal after map finishes drawing (3s + 0.5s pause)
+          const takEl = dedSection.querySelector('.ded-tak');
+          const danishEl = dedSection.querySelector('.ded-danish');
+          const englishEl = dedSection.querySelector('.ded-english');
+          if (danishEl) danishEl.style.opacity = '0';
+          if (englishEl) englishEl.style.opacity = '0';
+
+          setTimeout(() => {
+            if (takEl && !takEl.dataset.split) {
+              takEl.dataset.split = '1';
+              takEl.innerHTML = takEl.textContent.split('').map((ch, i) =>
+                `<span style="opacity:0; animation: charReveal 0.5s ease ${i * 0.12}s forwards">${ch === ' ' ? '&nbsp;' : ch}</span>`
+              ).join('');
+            }
+          }, 3500);
+
+          // Subtitle fades in after "Tak, Ida." finishes (~3.5s + 1.2s for chars + 0.5s pause)
+          setTimeout(() => {
+            if (danishEl) { danishEl.style.transition = 'opacity 1s ease'; danishEl.style.opacity = '1'; }
+          }, 5500);
+          setTimeout(() => {
+            if (englishEl) { englishEl.style.transition = 'opacity 1s ease'; englishEl.style.opacity = '1'; }
+          }, 6200);
+
+          // Message and date fade in last
+          const msgEl = dedSection.querySelector('.ded-message');
+          const dateEl = dedSection.querySelector('.ded-date');
+          if (msgEl) { msgEl.style.opacity = '0'; }
+          if (dateEl) { dateEl.style.opacity = '0'; }
+          setTimeout(() => {
+            if (msgEl) { msgEl.style.transition = 'opacity 1.2s ease'; msgEl.style.opacity = '1'; }
+          }, 7200);
+          setTimeout(() => {
+            if (dateEl) { dateEl.style.transition = 'opacity 1s ease'; dateEl.style.opacity = '1'; }
+          }, 8500);
+
+          // Subtle floating particles — pure CSS
+          for (let p = 0; p < 7; p++) {
+            const dot = document.createElement('div');
+            const size = 2 + Math.random() * 3;
+            const left = 15 + Math.random() * 70;
+            const dur = 8 + Math.random() * 12;
+            const delay = Math.random() * 6;
+            dot.style.cssText = `
+              position:absolute; width:${size}px; height:${size}px; border-radius:50%;
+              background:${Math.random()>0.5 ? '#FFCDD5' : '#F0EBE3'};
+              left:${left}%; bottom:10%; opacity:0;
+              animation: particleFloat ${dur}s ease-in-out ${delay}s infinite;
+              pointer-events:none;
+            `;
+            dedSection.appendChild(dot);
+          }
+
+          dedObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+    dedObs.observe(dedSection);
+  }
+})();
+
+// ══════════════════ ROUGH SECTION DIVIDERS ══════════════════
+if (typeof rough !== 'undefined') {
+  document.querySelectorAll('.rough-divider').forEach(svg => {
+    const w = svg.getBoundingClientRect().width || 480;
+    svg.setAttribute('viewBox', `0 0 ${w} 12`);
+    const rcDiv = rough.svg(svg);
+    svg.appendChild(rcDiv.line(40, 6, w - 40, 6, {
+      stroke: '#E8DDD5', strokeWidth: 1, roughness: 1.5
+    }));
+  });
+  // Hero rule — tiny hand-drawn line
+  const heroRule = document.querySelector('.hero-rule');
+  if (heroRule) {
+    const rcH = rough.svg(heroRule);
+    heroRule.appendChild(rcH.line(0, 3, 36, 3, { stroke: '#E8DDD5', strokeWidth: 1.5, roughness: 1 }));
+  }
+  // Love anchor rule
+  const loveRule = document.querySelector('.love-anchor-rule');
+  if (loveRule) {
+    const rcL = rough.svg(loveRule);
+    loveRule.appendChild(rcL.line(0, 2, 32, 2, { stroke: '#E8DDD5', strokeWidth: 1, roughness: 1.2 }));
+  }
+  // Dedication top line — bold, red, hand-drawn
+  const dedLine = document.querySelector('.ded-top-line');
+  if (dedLine) {
+    const dw = dedLine.getBoundingClientRect().width || 480;
+    dedLine.setAttribute('viewBox', `0 0 ${dw} 8`);
+    const rcDed = rough.svg(dedLine);
+    dedLine.appendChild(rcDed.line(0, 4, dw, 4, {
+      stroke: '#C8102E', strokeWidth: 3, roughness: 1.2
+    }));
+  }
+}
+
+// ══════════════════ LENIS SMOOTH SCROLL ══════════════════
+const lenis = new Lenis();
+function lenisRaf(time) { lenis.raf(time); requestAnimationFrame(lenisRaf); }
+requestAnimationFrame(lenisRaf);
+</script>
+</body>
+</html>
